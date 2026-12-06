@@ -3,7 +3,7 @@ from pathlib import Path
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-def log_training_metrics(run_dir: Path) -> None:
+def log_training_metrics(run_dir: Path, git_commit: str, dataset_sha256: str) -> None:
     csv_path = run_dir / "results.csv"
 
     try:
@@ -26,7 +26,9 @@ def log_training_metrics(run_dir: Path) -> None:
 
     with csv_file, SummaryWriter(log_dir=str(run_dir)) as writer:
         text = (run_dir / "args.yaml").read_text(encoding="utf-8")
+        writer.add_text("run/git_commit", git_commit, global_step=0)
         writer.add_text("run/parameters", text, global_step=0)
+        writer.add_text("run/dataset_sha256", dataset_sha256, global_step=0)
 
         reader = csv.DictReader(csv_file)
         # Дополнительная проверка наличия всех колонок

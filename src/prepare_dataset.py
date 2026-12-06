@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 from .validate_labels import validate_label_file
+from .utils import IMAGE_EXTENSIONS, write_dataset_manifest
 
 
 def read_class_names(path: Path) -> list[str]:
@@ -29,10 +30,9 @@ def scan_dataset_labels(dataset_path: Path) -> tuple[list[tuple[Path, Path]], li
     images_dir = dataset_path / "images"
     labels_dir = dataset_path / "labels"
 
-    image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
     images = sorted(
         path for path in images_dir.iterdir()
-        if path.is_file() and path.suffix.lower() in image_extensions
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
     )
     labels = {
         path.stem: path for path in sorted(labels_dir.iterdir())
@@ -169,6 +169,7 @@ def main() -> int:
         write_dataset_yaml(args.output, read_class_names(args.input / "classes.txt"))
         report_path = Path("reports") / "dataset_report.md"
         write_dataset_report(report_path, args.seed, len(train), len(val), len(test), issues)
+        write_dataset_manifest(args.output / "dataset.yaml", report_path.with_name("manifest.sha256"))
     except (OSError, ValueError) as error:
         print(f"Не удалось проверить выборку: {error}", file=sys.stderr)
         return 2
