@@ -1,0 +1,2 @@
+/test_data/traffic_v5_mini/labels/*.txt text eol=lf
+/reports/manifest.sha256 text eol=lf
